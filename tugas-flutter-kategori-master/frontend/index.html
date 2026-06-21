@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Cyber Warteg</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#00ff66">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Futuristic Login Specific */
+    .login-card {
+      border: 1px solid rgba(0, 255, 102, 0.3);
+      box-shadow: 0 0 30px rgba(0, 255, 102, 0.1), inset 0 0 20px rgba(0, 255, 102, 0.05);
+      background: rgba(10, 15, 20, 0.85);
+      position: relative;
+    }
+    .login-card::before {
+      content: "";
+      position: absolute;
+      top: -2px; left: -2px; right: -2px; bottom: -2px;
+      background: linear-gradient(45deg, #00ff66, transparent, #ffb703, transparent);
+      z-index: -1;
+      border-radius: 18px;
+      opacity: 0.3;
+    }
+    .scan-line {
+      position: absolute;
+      width: 100%;
+      height: 4px;
+      background: rgba(0, 255, 102, 0.5);
+      box-shadow: 0 0 10px #00ff66;
+      opacity: 0.5;
+      animation: scanline 3s linear infinite;
+      pointer-events: none;
+      z-index: 10;
+      top: 0;
+      left: 0;
+    }
+    @keyframes scanline {
+      0% { top: 0; }
+      100% { top: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="card login-card">
+      <div class="scan-line"></div>
+      <div class="logo-wrapper">
+        <div class="logo-icon">🍲</div>
+        <h2>CYBER WARTEG</h2>
+        <p class="text-secondary" style="font-family: 'Rajdhani'; letter-spacing: 2px; margin-top: 8px;">SYSTEM LOGIN. VERIFY ID.</p>
+      </div>
+
+      <form id="loginForm">
+        <div class="input-group">
+          <label for="username">Operator ID</label>
+          <div class="input-wrapper">
+            <span class="input-icon">👤</span>
+            <input type="text" id="username" class="input-field" placeholder="Enter ID" required>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="password">Passcode</label>
+          <div class="input-wrapper">
+            <span class="input-icon">🔒</span>
+            <input type="password" id="password" class="input-field" placeholder="Enter Passcode" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn w-full mt-4" id="loginBtn">
+          INITIALIZE CONNECTION
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => console.log('SW registered!', reg))
+        .catch(err => console.log('SW registration failed', err));
+    }
+  </script>
+</body>
+</html>

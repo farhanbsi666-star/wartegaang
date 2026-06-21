@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kasir - Cyber Warteg</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#050505">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Kasir Specific Styles */
+    .header {
+      background: rgba(5, 5, 5, 0.8);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--primary);
+      box-shadow: 0 4px 20px rgba(0, 255, 102, 0.1);
+      height: 70px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-left h1 {
+      color: var(--primary);
+      text-shadow: 0 0 10px var(--primary-glow);
+      margin: 0;
+      font-size: 24px;
+    }
+    .header-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 36px;
+      transition: all 0.3s;
+    }
+    .header-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      box-shadow: 0 0 10px var(--primary-glow);
+    }
+
+    .etalase-wrapper {
+      background: rgba(10, 15, 20, 0.6);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin: 24px 16px;
+      position: relative;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+      backdrop-filter: blur(5px);
+    }
+    .etalase-wrapper::before {
+      content: "";
+      position: absolute;
+      top: -2px; left: -2px; right: -2px; bottom: -2px;
+      background: linear-gradient(45deg, var(--primary), transparent, var(--accent), transparent);
+      z-index: -1;
+      border-radius: 18px;
+      opacity: 0.2;
+    }
+    .etalase-title {
+      font-family: 'Orbitron', cursive;
+      color: var(--accent);
+      text-align: center;
+      margin-bottom: 24px;
+      font-size: 22px;
+      letter-spacing: 2px;
+      text-shadow: 0 0 10px var(--accent-glow);
+    }
+    
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    @media (min-width: 640px) { .menu-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 1024px) { .menu-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .card.menu-card {
+      background: rgba(15, 20, 25, 0.8);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .card.menu-card:hover {
+      border-color: var(--primary);
+      box-shadow: 0 0 15px var(--primary-glow);
+      transform: translateY(-5px);
+    }
+    .card.menu-card:active {
+      transform: scale(0.95);
+      border-color: var(--accent);
+    }
+    .menu-card .menu-img {
+      background: transparent;
+      border: none;
+      font-size: 3.5rem;
+      margin-bottom: 12px;
+      filter: drop-shadow(0 0 8px rgba(255,255,255,0.2));
+    }
+    .menu-card .menu-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+      letter-spacing: 1px;
+    }
+    .menu-card .menu-price {
+      color: var(--primary);
+      font-size: 1.1rem;
+      font-weight: 800;
+      font-family: 'Rajdhani', monospace;
+      text-shadow: 0 0 5px var(--primary-glow);
+      background: rgba(0, 255, 102, 0.1);
+      border-radius: 4px;
+      padding: 4px 8px;
+      border: 1px solid rgba(0, 255, 102, 0.2);
+    }
+    .menu-card button {
+      transition: all 0.3s;
+    }
+
+    #payBtn, #confirmPayBtn {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.2rem;
+      letter-spacing: 2px;
+    }
+
+    #paymentSheet h3 {
+      color: var(--primary);
+      text-shadow: 0 0 10px var(--primary-glow);
+    }
+    #payTotal {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 3rem;
+      color: var(--accent) !important;
+      text-shadow: 0 0 15px var(--accent-glow);
+    }
+    #payAmount {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 2.5rem !important;
+      text-align: center;
+      height: 80px;
+      color: var(--primary);
+      text-shadow: 0 0 10px var(--primary-glow);
+      background: rgba(0,0,0,0.5);
+    }
+    #payChange {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 2rem !important;
+      color: var(--primary);
+      text-shadow: 0 0 10px var(--primary-glow);
+    }
+
+    #historySheet .sheet-body {
+      background: transparent;
+    }
+    #historySheet table {
+      background: rgba(10, 15, 20, 0.8);
+      border: 1px solid var(--border);
+    }
+    #historySheet th {
+      background: rgba(0,255,102,0.1);
+      color: var(--primary);
+      border-bottom: 1px solid var(--primary);
+    }
+    #historySheet td {
+      border-bottom: 1px dashed rgba(255,255,255,0.1);
+      color: var(--text-main);
+    }
+
+    .qty-btn {
+      background: transparent;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      transition: all 0.2s;
+    }
+    .qty-btn:hover {
+      background: rgba(0,255,102,0.2);
+      box-shadow: 0 0 10px var(--primary-glow);
+    }
+
+    /* Floating Chat Window Style for panels */
+    .floating-panel {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      left: auto;
+      width: 380px;
+      max-height: 550px;
+      border-radius: 16px;
+      border: 1px solid var(--primary);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 15px rgba(0, 255, 102, 0.2);
+      background: rgba(10, 15, 20, 0.95);
+      backdrop-filter: blur(10px);
+      transform: translateY(150%) scale(0.9);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+      padding: 0;
+      z-index: 100;
+    }
+    .floating-panel.open {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+    @media (max-width: 600px) {
+      .floating-panel {
+        width: calc(100% - 32px);
+        bottom: 16px;
+        right: 16px;
+      }
+    }
+
+    @keyframes alienBounce {
+      0% { transform: translateY(0) scale(1); text-shadow: 0 0 10px #00ff66; }
+      100% { transform: translateY(-20px) scale(1.1); text-shadow: 0 0 40px #00ff66; }
+    }
+    .alien-success {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(5, 10, 15, 0.95);
+      backdrop-filter: blur(15px);
+      z-index: 9999;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.5s;
+    }
+    .alien-success.show {
+      display: flex;
+      opacity: 1;
+    }
+
+    /* Mobile Responsiveness */
+    @media (max-width: 600px) {
+      .header { padding: 0 10px; height: 60px; }
+      .header-left span { font-size: 20px !important; }
+      .header-left h1 { font-size: 16px; }
+      .header-user > div { display: none; } /* Hide OP-01 text on small screens */
+      .header-btn { font-size: 11px; padding: 6px; min-height: 30px; }
+      .avatar { display: none; } /* Hide avatar to save space */
+      
+      .etalase-wrapper { margin: 16px 8px; padding: 12px; }
+      .etalase-title { font-size: 18px; margin-bottom: 16px; }
+      .category-tabs { gap: 6px; margin-bottom: 16px; }
+      .category-tabs .btn { font-size: 11px; padding: 6px 10px; min-height: 32px; }
+      
+      .menu-grid { gap: 10px; }
+      .card.menu-card { padding: 12px 8px; }
+      .menu-card .menu-img { font-size: 2.5rem; margin-bottom: 8px; }
+      .menu-card .menu-title { font-size: 0.85rem; line-height: 1.2; }
+      .menu-card .menu-price { font-size: 0.85rem; padding: 2px 4px; }
+      .menu-card .qty-btn { font-size: 14px; width: 30px; height: 30px; }
+      
+      #cartFab { width: 56px; height: 56px; font-size: 20px; bottom: 16px; right: 16px; }
+      .floating-panel { width: calc(100% - 20px) !important; bottom: 10px !important; right: 10px !important; max-height: 80vh; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-left">
+      <span style="font-size: 24px; filter: drop-shadow(0 0 5px var(--primary));">🍽️</span>
+      <h1>CYBER WARTEG</h1>
+    </div>
+    <div class="header-user">
+      <button id="historyBtn" class="header-btn" title="Transaksi">📜 LOG</button>
+      <div style="text-align: right; line-height: 1.2; font-family: 'Rajdhani';">
+        <div id="userName" style="font-size: 14px; font-weight: 700; color: var(--primary);">OP-01</div>
+        <div style="font-size: 11px; opacity: 0.8;">SECTOR 7</div>
+      </div>
+      <div class="avatar" style="border: 1px solid var(--primary); box-shadow: 0 0 10px var(--primary-glow); color: var(--primary);">👽</div>
+      <button id="logoutBtn" class="header-btn" style="border-color: rgba(255,0,0,0.5); color: #ff3333;" title="Logout">🚪</button>
+    </div>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding-bottom: 100px;">
+    <div class="etalase-wrapper">
+      <div class="etalase-title">// HOLOGRAPHIC MENU //</div>
+      
+      <!-- Category Tabs -->
+      <div class="category-tabs" style="display: flex; gap: 12px; justify-content: center; margin-bottom: 24px; flex-wrap: wrap;">
+        <button class="btn btn-sm" id="btnFilterSemua" onclick="filterKategori('semua')" style="background: var(--primary); color: #000; border-color: var(--primary);">SEMUA</button>
+        <button class="btn btn-sm btn-outline" id="btnFilterMakanan" onclick="filterKategori('makanan')">MAKANAN</button>
+        <button class="btn btn-sm btn-outline" id="btnFilterMinuman" onclick="filterKategori('minuman')">MINUMAN</button>
+      </div>
+
+      <div id="menuGrid" class="menu-grid">
+        <!-- Loader -->
+        <div style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+          <div class="loader"></div>
+          <p style="color: var(--primary); margin-top: 16px; font-family: 'Rajdhani'; letter-spacing: 2px;">INITIALIZING DATA...</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- FAB -->
+  <div class="fab" id="cartFab">
+    🛒
+    <span class="fab-badge" id="cartBadge">0</span>
+  </div>
+
+  <!-- Cart Panel -->
+  <div class="overlay" id="cartOverlay"></div>
+  <div class="floating-panel" id="cartSheet">
+    <div class="sheet-header" style="padding: 16px; border-bottom: 1px solid var(--primary); display: flex; justify-content: space-between; align-items: center; background: rgba(0,255,102,0.1); border-radius: 16px 16px 0 0;">
+      <h3 style="color: var(--primary); margin: 0; text-shadow: 0 0 5px var(--primary-glow); font-family: 'Orbitron'; font-size: 14px; letter-spacing: 1px;">🛒 ORDER QUEUE</h3>
+      <button class="btn btn-outline btn-sm" id="closeCartBtn" style="border: none; color: #fff;">✕</button>
+    </div>
+    <div class="sheet-body" id="cartItems" style="flex: 1; overflow-y: auto; padding: 16px;">
+      <!-- Items go here -->
+    </div>
+    <div class="sheet-footer" style="padding: 16px; border-top: 1px solid var(--primary); background: rgba(0,0,0,0.5); border-radius: 0 0 16px 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <span class="text-secondary" style="font-family: 'Rajdhani'; letter-spacing: 1px;">TOTAL COST</span>
+        <span id="cartTotal" style="font-size: 24px; font-weight: bold; color: var(--accent); text-shadow: 0 0 10px rgba(255,0,85,0.4);">Rp 0</span>
+      </div>
+      <button class="btn w-full" id="payBtn" disabled style="font-family: 'Orbitron'; letter-spacing: 2px;">PROCESS PAYMENT</button>
+    </div>
+  </div>
+
+  <!-- Payment Panel -->
+  <div class="overlay" id="paymentOverlay"></div>
+  <div class="floating-panel" id="paymentSheet" style="z-index: 101;">
+    <div class="sheet-header" style="padding: 16px; border-bottom: 1px solid var(--primary); display: flex; justify-content: space-between; align-items: center; background: rgba(0,255,102,0.1); border-radius: 16px 16px 0 0;">
+      <h3 style="color: var(--primary); margin: 0; text-shadow: 0 0 5px var(--primary-glow); font-family: 'Orbitron'; font-size: 14px; letter-spacing: 1px;">💳 PAYMENT MODULE</h3>
+      <button class="btn btn-outline btn-sm" id="cancelPayBtn" style="border: none; color: #fff;">✕</button>
+    </div>
+    <div class="sheet-body" style="padding: 16px; flex: 1; overflow-y: auto;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <span class="text-secondary" style="font-family: 'Rajdhani'; letter-spacing: 1px;">AMOUNT DUE</span>
+        <span id="payTotal" style="font-size: 24px; font-weight: bold; color: var(--accent);">Rp 0</span>
+      </div>
+
+      <div class="input-group mt-3">
+        <label style="color: var(--primary); font-family: 'Rajdhani';">METODE PEMBAYARAN</label>
+        <div style="display: flex; gap: 10px; margin-top: 8px;">
+          <button class="btn btn-sm" id="btnTunai" onclick="selectPayment('tunai')" style="flex: 1; background: var(--primary); color: #000;">TUNAI</button>
+          <button class="btn btn-sm btn-outline" id="btnNonTunai" onclick="selectPayment('nontunai')" style="flex: 1;">NON-TUNAI (QRIS)</button>
+        </div>
+      </div>
+
+      <div class="input-group mt-3" id="tunaiInputArea">
+        <label for="payAmount" style="color: var(--primary); font-family: 'Rajdhani';">INPUT NOMINAL (TUNAI)</label>
+        <input type="number" id="payAmount" class="input-field text-right" style="font-size: 20px; font-weight: bold; color: var(--primary);" placeholder="Rp 0">
+      </div>
+      
+      <div class="input-group mt-3" id="qrisArea" style="display: none; text-align: center; padding: 20px; background: rgba(255,255,255,0.05); border-radius: 8px;">
+        <div style="font-size: 40px; margin-bottom: 10px;">📱</div>
+        <div style="color: var(--primary); font-family: 'Rajdhani';">SCAN QRIS UNTUK MEMBAYAR</div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 24px; padding-top: 16px; border-top: 1px dashed rgba(0,255,102,0.3);">
+        <span class="text-secondary" style="font-family: 'Rajdhani'; letter-spacing: 1px;">KEMBALI</span>
+        <span id="payChange" style="font-size: 20px; font-weight: bold; color: var(--primary);">Rp 0</span>
+      </div>
+    </div>
+    <div class="sheet-footer" style="padding: 16px; border-top: 1px solid var(--primary); background: rgba(0,0,0,0.5); border-radius: 0 0 16px 16px;">
+      <button class="btn w-full" id="confirmPayBtn" disabled style="font-family: 'Orbitron'; letter-spacing: 2px;">AUTHORIZE</button>
+    </div>
+  </div>
+
+  <!-- History Panel (Chat Window Style) -->
+  <div class="floating-panel" id="historySheet">
+    <div class="sheet-header" style="padding: 16px; border-bottom: 1px solid var(--primary); display: flex; justify-content: space-between; align-items: center; background: rgba(0,255,102,0.1); border-radius: 16px 16px 0 0;">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span style="font-size: 18px;">💬</span>
+        <h3 style="color: var(--primary); margin: 0; text-shadow: 0 0 5px var(--primary-glow); font-family: 'Orbitron'; font-size: 14px; letter-spacing: 1px;">TRANSACTIONS</h3>
+      </div>
+      <button class="btn btn-outline btn-sm" id="closeHistoryBtn" style="border: none; color: #fff;">✕</button>
+    </div>
+    <div class="sheet-body" id="historyBodyWrapper" style="padding: 0; overflow-y: auto; flex: 1;">
+      <div class="table-container" style="border-radius: 0 0 16px 16px;">
+        <table style="width: 100%; margin: 0;">
+          <thead>
+            <tr>
+              <th style="padding: 12px; font-size: 11px;">WAKTU</th>
+              <th style="padding: 12px; font-size: 11px;">ITEM</th>
+              <th style="padding: 12px; font-size: 11px;">TOTAL</th>
+            </tr>
+          </thead>
+          <tbody id="kasirHistoryBody">
+            <tr><td colspan="3" class="text-center" style="padding: 24px;">NO DATA FOUND</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payment Success Alien Modal -->
+  <div id="alienSuccess" class="alien-success">
+    <div style="font-size: 120px; animation: alienBounce 0.8s infinite alternate ease-in-out;">👽</div>
+    <div style="color: var(--primary); font-family: 'Orbitron'; font-size: 32px; font-weight: 900; text-shadow: 0 0 20px var(--primary-glow), 0 0 40px var(--primary); margin-top: 24px; letter-spacing: 2px;">PEMBAYARAN BERHASIL</div>
+    <div style="color: #a0aec0; font-family: 'Rajdhani'; font-size: 18px; margin-top: 12px; letter-spacing: 4px;">TRANSACTION SYNCHRONIZED</div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/kasir.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head><title>Update Cache</title></head>
+<body>
+  <h2>Memperbarui Aplikasi...</h2>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function(registrations) {
+        let promises = [];
+        for(let registration of registrations) {
+          promises.push(registration.unregister());
+        }
+        Promise.all(promises).then(function() {
+          localStorage.removeItem('kasir_user'); // force logout
+          window.location.href = 'index.html';
+        });
+      }).catch(function(err) {
+        window.location.href = 'index.html';
+      });
+    } else {
+      localStorage.removeItem('kasir_user');
+      window.location.href = 'index.html';
+    }
+  </script>
+</body>
+</html>
